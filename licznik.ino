@@ -28,6 +28,7 @@ static void startupTest() {
     d.coolantC = (int16_t)(COOLANT_MIN_C + f * (COOLANT_MAX_C - COOLANT_MIN_C));
     d.afr = STOICH_AFR + (f * 2 - 1) * AFR_BAR_SPAN;
     d.fuelPct = f * 100;
+    d.vbat = VBAT_MIN_V + f * (VBAT_MAX_V - VBAT_MIN_V);
     d.gear = (int8_t)(p * 7 > 6 ? 6 : p * 7);
     ui.update(d, millis());
     delay(kFramePeriodMs);
@@ -71,6 +72,7 @@ static DashData demoData(uint32_t now) {
   d.coolantC = 60 + (int)(t * 2.5f);
   d.afr = 13.0f + ph * 3.0f;
   d.fuelPct = 100 - t * 3.5f;
+  d.vbat = 12.4f + ph * 1.8f;
   return d;
 }
 #endif

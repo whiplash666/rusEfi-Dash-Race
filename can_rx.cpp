@@ -10,6 +10,7 @@
 //   0x200  gear           byte 5
 //   0x201  rpm            bytes 0..1, speed byte 6 (km/h)
 //   0x203  coolant        byte 2 (-40), fuel level byte 7 (0.5 %)
+//   0x204  battery        bytes 6..7 (0.001 V)
 //   0x207  lambda 1       bytes 0..1 (0.0001)
 // The ECU needs "canWriteEnabled" and "enableVerboseCanTx" switched on.
 
@@ -19,10 +20,11 @@ static struct {
   uint16_t speed;
   int16_t coolant;
   float lambda;
+  float vbat;
   int8_t gear;
   float fuel;
   uint32_t lastRxMs;
-} raw = {0, 0, 0, 0, -1, 0, 0};
+} raw = {0, 0, 0, 0, 0, -1, 0, 0};
 
 static void decode(const twai_message_t& m, uint32_t now) {
   if (m.extd || m.rtr) return;
@@ -52,6 +54,13 @@ static void decode(const twai_message_t& m, uint32_t now) {
         portENTER_CRITICAL(&lock);
         raw.coolant = (int16_t)d[2] - 40;
         raw.fuel = d[7] * 0.5f;
+        portEXIT_CRITICAL(&lock);
+      }
+      break;
+    case 4:
+      if (m.data_length_code >= 8) {
+        portENTER_CRITICAL(&lock);
+        raw.vbat = (d[6] | d[7] << 8) * 0.001f;
         portEXIT_CRITICAL(&lock);
       }
       break;
@@ -100,6 +109,7 @@ DashData canSnapshot(uint32_t nowMs) {
   d.speedKmh = raw.speed;
   d.coolantC = raw.coolant;
   d.afr = raw.lambda * STOICH_AFR;
+  d.vbat = raw.vbat;
   d.gear = raw.gear;
   d.fuelPct = raw.fuel;
   d.alive = raw.lastRxMs != 0 && nowMs - raw.lastRxMs < ECU_TIMEOUT_MS;

@@ -25,7 +25,7 @@ class DashUi {
     int x, y, w, h;
   };
   enum Kind : uint8_t { K_PARA, K_DIGIT, K_DOT, K_GEAR, K_GEARLABEL };
-  enum Group : uint8_t { G_BAR, G_RPM, G_ECT, G_ECTG, G_GEAR, G_AFR, G_AFRG, G_SPEED, G_FUEL, G_FUELB, G_ODO, G_COUNT };
+  enum Group : uint8_t { G_BAR, G_RPM, G_ECT, G_ECTG, G_VBAT, G_VBATG, G_GEAR, G_AFR, G_AFRG, G_SPEED, G_FUEL, G_FUELB, G_ODO, G_COUNT };
   struct Cell {
     Rect r;  // bounding box on screen
     Kind kind;
@@ -35,7 +35,7 @@ class DashUi {
     uint32_t cur, want;
   };
   struct Index {
-    int bar, rpm, ect, ectg, gear, label, afr, afrg, afrMark, speed, fuel, fuelb, odo;
+    int bar, rpm, ect, ectg, vbat, vbatg, gear, label, afr, afrg, afrMark, speed, fuel, fuelb, odo;
   };
 
   static constexpr int kMaxCells = 200;

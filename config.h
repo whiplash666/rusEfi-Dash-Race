@@ -16,6 +16,13 @@
 #define COOLANT_WARN_C 95   // amber
 #define COOLANT_CRIT_C 105  // red and blinking
 
+// Battery voltage (V)
+#define VBAT_MIN_V 10.5f       // left end of the small gauge
+#define VBAT_MAX_V 15.5f       // right end of the small gauge
+#define VBAT_CRIT_LOW_V 11.5f  // below: red
+#define VBAT_WARN_LOW_V 12.0f  // below: amber
+#define VBAT_HIGH_V 15.0f      // above: red
+
 // Fuel (%)
 #define FUEL_LOW_PCT 15  // red and blinking at or below
 

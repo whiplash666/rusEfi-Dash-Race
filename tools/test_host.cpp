@@ -32,6 +32,7 @@ int main() {
     d.afr = 11.0f + (i % 70) / 10.0f;
     d.fuelPct = 100 - i / 4;
     d.odoKm = 1000 + i;
+    d.vbat = 10.0f + (i % 60) / 10.0f;
     d.alive = i < 380;
     u1.update(d, now);
   }

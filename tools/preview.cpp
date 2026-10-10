@@ -28,14 +28,14 @@ int main(int argc, char** argv) {
   static DashUi ui;
   if (!ui.begin(&screen)) { puts("begin failed"); return 1; }
 
-  auto mk = [](bool alive, int rpm, int spd, int clt, float afr, int gear, float fuel, uint32_t odo) {
-    DashData d; d.alive = alive; d.rpm = rpm; d.speedKmh = spd; d.coolantC = clt; d.afr = afr; d.gear = gear; d.fuelPct = fuel; d.odoKm = odo; return d; };
+  auto mk = [](bool alive, int rpm, int spd, int clt, float afr, int gear, float fuel, uint32_t odo, float vbat = 0) {
+    DashData d; d.alive = alive; d.rpm = rpm; d.speedKmh = spd; d.coolantC = clt; d.afr = afr; d.gear = gear; d.fuelPct = fuel; d.odoKm = odo; d.vbat = vbat; return d; };
   Scene scenes[] = {
-    {"idle",   mk(true,  1350,   0,  58, 14.7f, 0, 100, 12345), 0},
-    {"cruise", mk(true,  6850, 112,  92, 14.4f, 4,  62, 12388), 0},
-    {"attack", mk(true,  9300, 187,  98, 12.6f, 3,  38, 12391), 0},
-    {"shift",  mk(true, 11700, 231, 100, 12.2f, 5,  12, 12399), 70},
-    {"hot",    mk(true,  4200,  60, 118, 16.4f, 2,  8,  99999), 0},
+    {"idle",   mk(true,  1350,   0,  58, 14.7f, 0, 100, 51326, 12.4f), 0},
+    {"cruise", mk(true,  6850, 112,  92, 14.4f, 4,  62, 51388, 13.9f), 0},
+    {"attack", mk(true,  9300, 187,  98, 12.6f, 3,  38, 51391, 14.1f), 0},
+    {"shift",  mk(true, 11700, 231, 100, 12.2f, 5,  12, 51399, 14.2f), 70},
+    {"hot",    mk(true,  4200,  60, 118, 16.4f, 2,  8,  99999, 11.3f), 0},
     {"noecu",  mk(false,    0,   0,   0,   0.f, -1, 0,  12345), 0},
   };
   for (auto& s : scenes) {

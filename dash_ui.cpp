@@ -32,7 +32,8 @@ struct Rect {
 
 // Layout
 constexpr Rect R_RPM = {14, 120, 248, 136};
-constexpr Rect R_ECT = {14, 266, 248, 136};
+constexpr Rect R_ECT = {14, 266, 248, 62};
+constexpr Rect R_VBAT = {14, 340, 248, 62};
 constexpr Rect R_GEAR = {272, 120, 256, 282};
 constexpr Rect R_AFR = {538, 120, 248, 136};
 constexpr Rect R_SPEED = {538, 266, 248, 136};
@@ -53,7 +54,9 @@ constexpr float kBarHMin = 22;
 constexpr float kBarHMax = 66;
 
 // Gauges
-constexpr int kEctSegs = 24;
+constexpr int kEctSegs = 11;
+constexpr int kVbatSegs = 11;
+constexpr float kSmallDigitH = 40;  // digits of the two small cards
 constexpr int kAfrHalf = 16;
 constexpr int kFuelBlocks = 10;
 
@@ -161,9 +164,13 @@ void DashUi::buildCells() {
 
   idx_.rpm = addField(G_RPM, "88888", R_RPM.x + R_RPM.w - kCardSkew - 16, R_RPM.y + 40, 60);
 
-  idx_.ect = addField(G_ECT, "888", R_ECT.x + R_ECT.w - kCardSkew - 70, R_ECT.y + 40, 60);
+  idx_.ect = addField(G_ECT, "888", R_ECT.x + R_ECT.w - kCardSkew - 46, R_ECT.y + 11, kSmallDigitH);
   idx_.ectg = count_;
-  for (int i = 0; i < kEctSegs; i++) add(K_PARA, G_ECTG, R_ECT.x + 36 + i * 8.2f, R_ECT.y + 112, 5.8f, 14, 4, C_CARD);
+  for (int i = 0; i < kEctSegs; i++) add(K_PARA, G_ECTG, R_ECT.x + 22 + i * 7.0f, R_ECT.y + 40, 4.8f, 10, 3, C_CARD);
+
+  idx_.vbat = addField(G_VBAT, "88.8", R_VBAT.x + R_VBAT.w - kCardSkew - 30, R_VBAT.y + 11, kSmallDigitH);
+  idx_.vbatg = count_;
+  for (int i = 0; i < kVbatSegs; i++) add(K_PARA, G_VBATG, R_VBAT.x + 22 + i * 7.0f, R_VBAT.y + 40, 4.8f, 10, 3, C_CARD);
 
   idx_.gear = add(K_GEAR, G_GEAR, 0, R_GEAR.y + 46, 0, kGearH, 0, C_CARD);
   {
@@ -208,6 +215,7 @@ void DashUi::drawStatic() {
 
   card(g, R_RPM, kCardSkew, C_CARD, C_BG);
   card(g, R_ECT, kCardSkew, C_CARD, C_BG);
+  card(g, R_VBAT, kCardSkew, C_CARD, C_BG);
   card(g, R_AFR, kCardSkew, C_CARD, C_BG);
   card(g, R_SPEED, kCardSkew, C_CARD, C_BG);
   card(g, R_FUEL, kStripSkew, C_CARD, C_BG);
@@ -220,8 +228,11 @@ void DashUi::drawStatic() {
   text(g, kLabelFont, "RPM", R_RPM.x + 30, R_RPM.y + 8, C_DIM);
   text(g, kSmallFont, "r/min", R_RPM.x + R_RPM.w - kCardSkew - 12, R_RPM.y + R_RPM.h - 28, C_DIM, lgfx::textdatum::top_right);
 
-  text(g, kLabelFont, "COOLANT", R_ECT.x + 30, R_ECT.y + 8, C_DIM);
-  degreeC(g, R_ECT.x + R_ECT.w - kCardSkew - 62, R_ECT.y + 66, C_DIM, C_CARD);
+  text(g, kSmallFont, "COOLANT", R_ECT.x + 22, R_ECT.y + 5, C_DIM);
+  degreeC(g, R_ECT.x + R_ECT.w - kCardSkew - 40, R_ECT.y + 24, C_DIM, C_CARD);
+
+  text(g, kSmallFont, "VBAT", R_VBAT.x + 22, R_VBAT.y + 5, C_DIM);
+  text(g, kLabelFont, "V", R_VBAT.x + R_VBAT.w - kCardSkew - 24, R_VBAT.y + 20, C_DIM);
 
   text(g, kLabelFont, "AFR", R_AFR.x + 30, R_AFR.y + 8, C_DIM);
   text(g, kSmallFont, "RICH", R_AFR.x + 30, R_AFR.y + 99, C_ORANGE);
@@ -278,6 +289,19 @@ void DashUi::update(const DashData& d, uint32_t now) {
     const float at = COOLANT_MIN_C + (i + 0.5f) * (COOLANT_MAX_C - COOLANT_MIN_C) / kEctSegs;
     const uint32_t on = at < COOLANT_COLD_C ? C_ICE : at < COOLANT_WARN_C ? C_TEXT : at < COOLANT_CRIT_C ? C_AMBER : C_RED_HOT;
     cells_[idx_.ectg + i].want = a && at <= t ? on : C_UNLIT;
+  }
+
+  // --- battery
+  const bool vOk = a && d.vbat > 0.5f;
+  if (vOk) snprintf(v, sizeof v, "%4.1f", d.vbat > 99.9f ? 99.9f : d.vbat);
+  else strcpy(v, "--.-");
+  uint32_t vcol = C_TEXT;
+  if (d.vbat < VBAT_CRIT_LOW_V || d.vbat > VBAT_HIGH_V) vcol = C_RED_HOT;
+  else if (d.vbat < VBAT_WARN_LOW_V) vcol = C_AMBER;
+  setField(idx_.vbat, "88.8", v, vOk ? vcol : dim);
+  for (int i = 0; i < kVbatSegs; i++) {
+    const float at = VBAT_MIN_V + (i + 0.5f) * (VBAT_MAX_V - VBAT_MIN_V) / kVbatSegs;
+    cells_[idx_.vbatg + i].want = vOk && at <= d.vbat ? vcol : C_UNLIT;
   }
 
   // --- gear
