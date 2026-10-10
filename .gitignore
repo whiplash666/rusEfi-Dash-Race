@@ -1,0 +1,5 @@
+# arduino-cli writes its output here when the sketch is compiled in place
+build/
+tools/out/
+# copy of the uaDASH firmware (separate project, not part of this one)
+firmware/
