@@ -25,7 +25,7 @@
 
 // Odometer: this value (km) is loaded only when it differs from the one
 // remembered in flash. Change it and flash again to restart the count.
-#define ODO_START_KM 0UL
+#define ODO_START_KM 51326UL
 
 // Odometer flash writes: when stopped after this many metres, and while riding after this many
 #define ODO_SAVE_STOPPED_M 50
