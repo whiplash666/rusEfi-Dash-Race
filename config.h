@@ -22,6 +22,8 @@
 #define VBAT_CRIT_LOW_V 11.5f  // below: red
 #define VBAT_WARN_LOW_V 12.0f  // below: amber
 #define VBAT_HIGH_V 15.0f      // above: red
+#define VBAT_CHARGE_MIN_V 13.0f   // engine running and below this = not charging: red
+#define VBAT_RUNNING_RPM 600      // from this rpm the engine counts as running
 
 // Fuel (%)
 #define FUEL_LOW_PCT 15  // red and blinking at or below

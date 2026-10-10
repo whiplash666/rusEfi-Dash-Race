@@ -296,7 +296,8 @@ void DashUi::update(const DashData& d, uint32_t now) {
   if (vOk) snprintf(v, sizeof v, "%4.1f", d.vbat > 99.9f ? 99.9f : d.vbat);
   else strcpy(v, "--.-");
   uint32_t vcol = C_TEXT;
-  if (d.vbat < VBAT_CRIT_LOW_V || d.vbat > VBAT_HIGH_V) vcol = C_RED_HOT;
+  const bool running = a && d.rpm >= VBAT_RUNNING_RPM;
+  if (d.vbat < VBAT_CRIT_LOW_V || d.vbat > VBAT_HIGH_V || (running && d.vbat < VBAT_CHARGE_MIN_V)) vcol = C_RED_HOT;
   else if (d.vbat < VBAT_WARN_LOW_V) vcol = C_AMBER;
   setField(idx_.vbat, "88.8", v, vOk ? vcol : dim);
   for (int i = 0; i < kVbatSegs; i++) {

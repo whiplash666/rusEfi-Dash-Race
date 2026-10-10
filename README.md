@@ -24,7 +24,7 @@ Dash tylko odbiera i potwierdza ramki (ACK), nic nie wysyła.
 
 ## Ustawienia
 
-Wszystko w [config.h](config.h): skala obrotów (`RPM_MAX`, `RPM_REDLINE`, `RPM_SHIFT`), progi temperatury i napięcia (`VBAT_*`),
+Wszystko w [config.h](config.h): skala obrotów (`RPM_MAX`, `RPM_REDLINE`, `RPM_SHIFT`), progi temperatury i napięcia (`VBAT_*`, m.in. czerwone poniżej 13 V przy pracującym silniku),
 rezerwa paliwa, stechiometria (`STOICH_AFR`), początkowy przebieg (`ODO_START_KM`).
 
 Przebieg jest zapisywany w NVS (co 50 m na postoju, co 1 km w jeździe). `ODO_START_KM` wczytuje się tylko wtedy,
