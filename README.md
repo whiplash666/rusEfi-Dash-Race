@@ -30,9 +30,22 @@ rezerwa paliwa, stechiometria (`STOICH_AFR`), początkowy przebieg (`ODO_START_K
 Przebieg jest zapisywany w NVS (co 50 m na postoju, co 1 km w jeździe). `ODO_START_KM` wczytuje się tylko wtedy,
 gdy różni się od zapamiętanej wartości, więc żeby ustawić nowy przebieg, zmień go i wgraj program ponownie.
 
-## Test bez ECU i pomiar klatek
+## Logo przy starcie
 
-Przy starcie dash robi test wszystkich wskaźników (`STARTUP_TEST_MS`, domyślnie 3 s): obroty, prędkość, temperatura,
+Po włączeniu gra animowane logo Aprilia (`assets/aprilia_logo.gif`, 30 klatek po 100 ms, obrót wokół osi, powiększone 1,6x),
+potem podświetlenie przygasa, rysuje się dash i zaczyna się test wskaźników. Cały start trwa ok. 7 s.
+GIF jest wbudowany w program jako `logo_gif.h` i dekodowany na płytce klatka po klatce (`gif_decode.h`, `splash.cpp`).
+Żeby podmienić logo (GIF z przezroczystością, klatki pełnego rozmiaru, bez przeplotu):
+
+```bash
+python3 -I tools/gif2h.py assets/nowe_logo.gif logo_gif.h
+```
+
+Podgląd animacji na PC: `preview/splash.gif`, ostatnia klatka `preview/splash.png`.
+
+## Test wskaźników przy starcie i diagnostyka
+
+Po logo dash robi test wszystkich wskaźników (`STARTUP_TEST_MS`, domyślnie 3 s): obroty, prędkość, temperatura,
 AFR i paliwo przebiegają całą skalę, a bieg przechodzi N..6. W tym czasie ECU zdąży wystartować, dane z CAN są
 odbierane w tle i pokazują się od razu po teście.
 
@@ -62,10 +75,12 @@ tools/build_preview.sh        # renderuje sceny do tools/out/*.png
 ```
 
 `tools/test_host.cpp` sprawdza, że częściowe odświeżanie daje ten sam obraz co pełne, oraz liczenie przebiegu.
+`tools/test_gif.cpp` i `tools/check_gif.py` porównują dekoder GIF z biblioteką PIL (wszystkie klatki muszą być identyczne).
 
 ## Pliki
 
 - `licznik.ino` – start, pętla 30 fps, animacja startowa
+- `splash.cpp`, `gif_decode.h`, `logo_gif.h` – logo startowe
 - `dash_ui.cpp` – układ ekranu i widgety, `gfx_aa.h` – wygładzone wielokąty i cyfry 7-segmentowe
 - `can_rx.cpp` – odbiór CAN, `odometer*.{h,cpp}` – przebieg
 - `board_jc8048w550c.h` – piny wyświetlacza

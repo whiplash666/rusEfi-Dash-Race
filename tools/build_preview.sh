@@ -25,12 +25,26 @@ fi
 
 g++ -std=c++17 -O2 -I"$LGFX" $(sdl2-config --cflags) "$HERE/preview.cpp" "$HERE/../dash_ui.cpp" "$OBJ"/*.o \
   -o "$OUT/preview" $(sdl2-config --libs) -lpthread
+g++ -std=c++17 -O2 -I"$LGFX" $(sdl2-config --cflags) "$HERE/splash_preview.cpp" "$HERE/../splash.cpp" "$OBJ"/*.o \
+  -o "$OUT/splash_preview" $(sdl2-config --libs) -lpthread
 "$OUT/preview" "$OUT"
+mkdir -p "$OUT/splash"
+"$OUT/splash_preview" "$OUT/splash"
 python3 - "$OUT" <<'PY'
 import sys, glob, os
 from PIL import Image
-for f in glob.glob(os.path.join(sys.argv[1], '*.rgb')):
+out = sys.argv[1]
+for f in glob.glob(os.path.join(out, '*.rgb')):
     Image.frombytes('RGB', (800, 480), open(f, 'rb').read()).save(f[:-4] + '.png')
     os.remove(f)
+frames = []
+for f in sorted(glob.glob(os.path.join(out, 'splash', 'frame_*.rgb'))):
+    frames.append(Image.frombytes('RGB', (800, 480), open(f, 'rb').read()))
+    os.remove(f)
+final = os.path.join(out, 'splash', 'final.rgb')
+Image.frombytes('RGB', (800, 480), open(final, 'rb').read()).save(os.path.join(out, 'splash.png'))
+os.remove(final)
+small = [im.resize((400, 240), Image.LANCZOS) for im in frames]
+small[0].save(os.path.join(out, 'splash.gif'), save_all=True, append_images=small[1:], duration=66, loop=0, optimize=True)
 PY
 echo "PNG files in $OUT"

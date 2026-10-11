@@ -29,12 +29,14 @@ static inline uint32_t mixRgb(uint32_t bg, uint32_t fg, uint32_t a) {  // a: 0..
   return (r << 16) | (g << 8) | b;
 }
 
-// Even-odd fill of a simple polygon (may be concave), 4 sub-scanlines with exact horizontal coverage.
-static void aaFill(lgfx::LovyanGFX& g, const Pt* screenPts, int n, uint32_t fg, uint32_t bg) {
-  constexpr int kMaxW = 400;
-  Pt p[12];
-  if (n > 12) return;
-  for (int i = 0; i < n; i++) p[i] = {screenPts[i].x - gOriginX, screenPts[i].y - gOriginY};
+constexpr int kAaMaxPts = 64;
+constexpr int kAaMaxW = 704;
+
+// Scan-converts a simple polygon (may be concave, even-odd rule) inside the rectangle [cx, cx+cw) x [cy, cy+ch).
+// 4 sub-scanlines per pixel row with exact horizontal coverage. For every row it calls row(y, x0, acc, w):
+// acc[i] is the coverage (0..256) of pixel x0 + i.
+template <class Row>
+static void aaScan(const Pt* p, int n, int cx, int cy, int cw, int ch, Row&& row) {
   float ymin = p[0].y, ymax = p[0].y, xmin = p[0].x, xmax = p[0].x;
   for (int i = 1; i < n; i++) {
     if (p[i].y < ymin) ymin = p[i].y;
@@ -42,20 +44,17 @@ static void aaFill(lgfx::LovyanGFX& g, const Pt* screenPts, int n, uint32_t fg, 
     if (p[i].x < xmin) xmin = p[i].x;
     if (p[i].x > xmax) xmax = p[i].x;
   }
-  int32_t cx, cy, cw, ch;
-  g.getClipRect(&cx, &cy, &cw, &ch);
   int y0 = (int)floorf(ymin), y1 = (int)ceilf(ymax);
   int x0 = (int)floorf(xmin), x1 = (int)ceilf(xmax);
   if (y0 < cy) y0 = cy;
   if (y1 > cy + ch) y1 = cy + ch;
   if (x0 < cx) x0 = cx;
   if (x1 > cx + cw) x1 = cx + cw;
-  if (x1 - x0 > kMaxW) x1 = x0 + kMaxW;
+  if (x1 - x0 > kAaMaxW) x1 = x0 + kAaMaxW;
   if (y0 >= y1 || x0 >= x1) return;
   const int w = x1 - x0;
 
-  uint16_t acc[kMaxW];
-  g.startWrite();
+  uint16_t acc[kAaMaxW];
   for (int y = y0; y < y1; y++) {
     memset(acc, 0, w * sizeof(uint16_t));
     for (int s = 0; s < 4; s++) {
@@ -90,6 +89,20 @@ static void aaFill(lgfx::LovyanGFX& g, const Pt* screenPts, int n, uint32_t fg, 
         }
       }
     }
+    row(y, x0, acc, w);
+  }
+}
+
+// Anti-aliased fill of a simple polygon given in screen coordinates (shifted by the tile origin).
+static void aaFill(lgfx::LovyanGFX& g, const Pt* screenPts, int n, uint32_t fg, uint32_t bg) {
+  if (n > kAaMaxPts) return;
+  Pt p[kAaMaxPts];
+  for (int i = 0; i < n; i++) p[i] = {screenPts[i].x - gOriginX, screenPts[i].y - gOriginY};
+  int32_t cx, cy, cw, ch;
+  g.getClipRect(&cx, &cy, &cw, &ch);
+
+  g.startWrite();
+  aaScan(p, n, cx, cy, cw, ch, [&](int y, int x0, const uint16_t* acc, int w) {
     int run = -1;
     for (int x = 0; x <= w; x++) {
       uint16_t a = x < w ? acc[x] : 0;
@@ -103,7 +116,7 @@ static void aaFill(lgfx::LovyanGFX& g, const Pt* screenPts, int n, uint32_t fg, 
       }
       if (a > 3) g.writePixel(x0 + x, y, mixRgb(bg, fg, a > 255 ? 255 : a));
     }
-  }
+  });
   g.endWrite();
 }
 
