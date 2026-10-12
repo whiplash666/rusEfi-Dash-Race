@@ -25,6 +25,7 @@ constexpr uint32_t C_AMBER = 0xFFB000;
 constexpr uint32_t C_ICE = 0x35B8FF;
 constexpr uint32_t C_ORANGE = 0xFF7A1A;
 constexpr uint32_t C_GREEN = 0x2EE08A;
+constexpr uint32_t C_BAR_GREEN = 0x27E04B;
 
 struct Rect {
   int x, y, w, h;
@@ -266,7 +267,7 @@ void DashUi::update(const DashData& d, uint32_t now) {
   for (int i = 0; i < kBarSegs; i++) {
     const float rpmAt = (i + 0.5f) * RPM_MAX / kBarSegs;
     const bool red = rpmAt >= RPM_REDLINE;
-    const uint32_t on = red ? C_RED_HOT : rpmAt >= RPM_REDLINE - 2500 ? C_AMBER : C_TEXT;
+    const uint32_t on = red ? C_RED_HOT : rpmAt >= RPM_GREEN_FROM ? C_BAR_GREEN : C_TEXT;
     const uint32_t off = red ? C_UNLIT_RED : C_UNLIT;
     cells_[idx_.bar + i].want = shift ? (flash ? C_RED_HOT : off) : (i < lit ? on : off);
   }

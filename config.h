@@ -6,6 +6,7 @@
 
 // Tachometer scale (rpm)
 #define RPM_MAX 12000      // end of the bar
+#define RPM_GREEN_FROM 7500  // bar segments from here up to the redline are green (white below)
 #define RPM_REDLINE 10000  // bar segments from here on are red
 #define RPM_SHIFT 10000    // shift light: bar and gear flash from here on
 

@@ -2,7 +2,7 @@
 
 Wyświetlacz 800x480 rysowany wektorowo (LovyanGFX, bez LVGL), dane z ECU rusEFI Micro po CAN.
 
-Pokazuje: obroty (pasek LED + liczba), zapięty bieg (N na zielono), temperaturę płynu i napięcie akumulatora (VBAT, dwie małe karty po lewej), AFR (z paskiem
+Pokazuje: obroty (pasek LED: biały, od `RPM_GREEN_FROM` zielony, od `RPM_REDLINE` czerwony, plus liczba), zapięty bieg (N na zielono), temperaturę płynu i napięcie akumulatora (VBAT, dwie małe karty po lewej), AFR (z paskiem
 rich/lean wokół 14.7), poziom paliwa, przebieg całkowity oraz prędkość (potrzebna do liczenia przebiegu).
 Powyżej `RPM_SHIFT` pasek i bieg migają na czerwono. Brak ramek z ECU przez 1 s = „NO ECU” i kreski.
 
