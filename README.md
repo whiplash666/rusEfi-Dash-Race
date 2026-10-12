@@ -20,7 +20,9 @@ Dekodowanie: 0x200 bieg, 0x201 obroty i prędkość, 0x203 temperatura płynu i 
 
 Tak samo jak w uaDASH: transceiver CAN (np. TJA1050) na GPIO17 (TX) i GPIO18 (RX), zasilanie 5 V z przetwornicy
 (MP1584 z 12 V motocykla). Uwaga: RX z transceivera 5 V trzeba zbić dzielnikiem do 3,3 V albo użyć transceivera 3,3 V.
-Dash tylko odbiera i potwierdza ramki (ACK), nic nie wysyła.
+Dash niczego nie wysyła. Po włączeniu CAN pracuje w trybie samego nasłuchu (nie potwierdza ramek, nie bierze udziału
+w magistrali) i dopiero po pierwszej ramce z ECU (ID 0x200–0x207) przełącza się do normalnej pracy i zaczyna
+potwierdzać ramki (ACK). Później zostaje w normalnej pracy, także gdy ECU na chwilę zamilknie.
 
 ## Ustawienia
 

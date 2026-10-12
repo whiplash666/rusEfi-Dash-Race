@@ -74,17 +74,48 @@ static void decode(const twai_message_t& m, uint32_t now) {
   }
 }
 
-static void canTask(void*) {
-  twai_general_config_t g = TWAI_GENERAL_CONFIG_DEFAULT((gpio_num_t)CAN_PIN_TX, (gpio_num_t)CAN_PIN_RX, TWAI_MODE_NORMAL);
+static bool canInstall(twai_mode_t mode) {
+  twai_general_config_t g = TWAI_GENERAL_CONFIG_DEFAULT((gpio_num_t)CAN_PIN_TX, (gpio_num_t)CAN_PIN_RX, mode);
   g.rx_queue_len = 64;
-  g.alerts_enabled = TWAI_ALERT_BUS_OFF | TWAI_ALERT_BUS_RECOVERED;
+  g.alerts_enabled = mode == TWAI_MODE_NORMAL ? (TWAI_ALERT_BUS_OFF | TWAI_ALERT_BUS_RECOVERED) : TWAI_ALERT_NONE;
   const twai_timing_config_t t = TWAI_TIMING_CONFIG_500KBITS();
   const twai_filter_config_t f = TWAI_FILTER_CONFIG_ACCEPT_ALL();
+  if (twai_driver_install(&g, &t, &f) != ESP_OK) return false;
+  if (twai_start() != ESP_OK) {
+    twai_driver_uninstall();
+    return false;
+  }
+  return true;
+}
 
-  if (twai_driver_install(&g, &t, &f) != ESP_OK || twai_start() != ESP_OK) {
+static bool isEcuFrame(const twai_message_t& m) {
+  return !m.extd && !m.rtr && m.identifier >= CAN_BASE_ID && m.identifier <= CAN_BASE_ID + 7;
+}
+
+static void canTask(void*) {
+  // Phase 1: only listen. In listen-only mode the controller neither acknowledges frames nor sends anything,
+  // so the dash does not take part in the bus until the ECU is up and talking.
+  if (!canInstall(TWAI_MODE_LISTEN_ONLY)) {
     vTaskDelete(NULL);
     return;
   }
+  for (;;) {
+    twai_message_t m;
+    if (twai_receive(&m, pdMS_TO_TICKS(20)) != ESP_OK) continue;
+    decode(m, millis());
+    if (isEcuFrame(m)) break;
+  }
+
+  // Phase 2: the ECU sends, so join the bus and acknowledge its frames
+  twai_stop();
+  twai_driver_uninstall();
+  if (!canInstall(TWAI_MODE_NORMAL)) {
+    vTaskDelete(NULL);
+    return;
+  }
+#if DASH_STATS
+  Serial.println("CAN: ECU frames seen, acknowledging them now");
+#endif
 
   for (;;) {
     twai_message_t m;
