@@ -49,6 +49,9 @@
 #define CAN_PIN_RX 18
 #define CAN_BASE_ID 0x200
 #define ECU_TIMEOUT_MS 1000  // no frames for this long = "NO ECU"
+// After power-up the dash only listens (no acknowledging) until the first ECU frame arrives, but at most this long.
+// Without an acknowledging node the ECU repeats one frame forever, so listening alone could wait for ever.
+#define CAN_LISTEN_FIRST_MS 2000
 
 // Start-up test of all indicators (ms). Gives the ECU time to boot before its data is shown.
 #define STARTUP_TEST_MS 3000

@@ -99,14 +99,15 @@ static void canTask(void*) {
     vTaskDelete(NULL);
     return;
   }
-  for (;;) {
+  const uint32_t listenStart = millis();
+  while (millis() - listenStart < CAN_LISTEN_FIRST_MS) {
     twai_message_t m;
     if (twai_receive(&m, pdMS_TO_TICKS(20)) != ESP_OK) continue;
     decode(m, millis());
     if (isEcuFrame(m)) break;
   }
 
-  // Phase 2: the ECU sends, so join the bus and acknowledge its frames
+  // Phase 2: the ECU sends (or the listening time is over), so join the bus and acknowledge its frames
   twai_stop();
   twai_driver_uninstall();
   if (!canInstall(TWAI_MODE_NORMAL)) {
@@ -114,7 +115,7 @@ static void canTask(void*) {
     return;
   }
 #if DASH_STATS
-  Serial.println("CAN: ECU frames seen, acknowledging them now");
+  Serial.println("CAN: acknowledging frames now");
 #endif
 
   for (;;) {
